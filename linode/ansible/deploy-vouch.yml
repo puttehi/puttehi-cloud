@@ -1,0 +1,39 @@
+- name: "Vouch: Create vouch user"
+  ansible.builtin.user:
+    name: "vouch"
+    password: "*"
+    state: present
+
+- name: "Vouch: Create config dir"
+  ansible.builtin.file:
+    path: "/home/vouch/config"
+    state: directory
+    mode: u=rwx,g=rx,o=rx
+    owner: "vouch"
+    group: "vouch"
+
+- name: "Vouch: Template config.yml"
+  ansible.builtin.template:
+    src: "config.yml.j2"
+    dest: "/home/vouch/config/config.yml"
+    mode: u=rw,g=r,o=r
+    owner: "vouch"
+    group: "vouch"
+    force: true
+  vars:
+    github_client_id: "{{ lookup('file', '~/.ssh/vps/github_client_id') }}"
+    github_client_secret: "{{ lookup('file', '~/.ssh/vps/github_client_secret') }}"
+
+- name: "Podman: vouch / vouch-proxy"
+  include_role:
+    name: "deployment/podman"
+  vars:
+    podman_user: "vouch"
+    podman_containers:
+      - name: "vouch-proxy"
+        image: "quay.io/vouch/vouch-proxy"
+        detach: true
+        ports:
+          - "127.0.0.1:9090:9090"
+        volumes:
+          - "/home/vouch/config:/config"

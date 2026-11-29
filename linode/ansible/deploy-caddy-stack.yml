@@ -1,0 +1,14 @@
+- name: "Caddy: Reverse proxy for the stack"
+  include_role:
+    name: "deployment/caddy"
+  vars:
+    caddy_email: "peteeez95@gmail.com"
+    caddy_public_domains: "{{ stack_public_domains }}"
+    caddy_reverse_proxy_public: "{{ stack_reverse_proxy_public }}"
+    caddy_private_domain: "{{ stack_private_domain }}"
+    caddy_reverse_proxy: "{{ stack_reverse_proxy }}"
+    caddy_vouch_domain: "vouch.puttehi.eu"
+
+- name: "Vouch"
+  include_tasks: deploy-vouch.yml
+  when: stack_reverse_proxy | length > 0
