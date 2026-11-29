@@ -3,6 +3,24 @@
 - name: "Deploy stack"
   hosts: all
   vars:
+    stack_apps:
+      - user: "portfolio"
+        containers:
+          - name: "htmx-go-portfolio"
+            image: "ghcr.io/puttehi/htmx-go-portfolio:2cf74ce6328b818956dc99c0001997ec93a22077"
+            login_config:
+              # Remember to allow repository in GitHub Packages to be able to login and pull
+              login_registry: ghcr.io
+              login_user: "{{ lookup('ansible.builtin.env', 'PODMAN_USER') }}" # github.actor
+              login_password: "{{ lookup('ansible.builtin.env', 'PODMAN_PASSWORD') }}" # github.token
+            state: started
+            restart_policy: always
+            ports:
+              - "127.0.0.1:9000:3000/tcp"
+            detach: true
+            tty: true
+            log_opt:
+              max_size: "100mb"
     # www.puttehi.eu/* (Open to public)
     stack_public_domains:
       - "puttehi.eu"
@@ -19,32 +37,21 @@
         name: "nginx"
         state: reloaded
   tasks:
-    # Testing Caddy over Nginx
-    # - name: "Nginx stack"
-    #   include_tasks: deploy-proxy-nginx.yml
-
-    - name: "Caddy stack"
-      include_tasks: deploy-proxy-caddy.yml
-
-    - name: "Podman: puttehi / htmx-go-portfolio"
+    - name: "Podman: Ensure installed"
       include_role:
         name: "deployment/podman"
       vars:
         podman_install: true
-        podman_user: "puttehi"
-        podman_containers:
-          - name: "htmx-go-portfolio"
-            image: "ghcr.io/puttehi/htmx-go-portfolio:2cf74ce6328b818956dc99c0001997ec93a22077"
-            login_config:
-              # Remember to allow repository in GitHub Packages to be able to login and pull
-              login_registry: ghcr.io
-              login_user: "{{ lookup('ansible.builtin.env', 'PODMAN_USER') }}" # github.actor
-              login_password: "{{ lookup('ansible.builtin.env', 'PODMAN_PASSWORD') }}" # github.token
-            state: started
-            restart_policy: always
-            ports:
-              - "127.0.0.1:9000:3000/tcp"
-            detach: true
-            tty: true
-            log_opt:
-              max_size: "100mb"
+
+    - name: "Apps"
+      include_tasks: deploy-app.yml
+      loop: "{{ stack_apps }}"
+      loop_control:
+        loop_var: "app"
+
+    # Testing Caddy over Nginx
+    # - name: "Nginx proxy"
+    #   include_tasks: deploy-proxy-nginx.yml
+
+    - name: "Caddy proxy"
+      include_tasks: deploy-proxy-caddy.yml

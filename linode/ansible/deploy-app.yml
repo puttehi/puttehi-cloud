@@ -1,0 +1,12 @@
+- name: "App: Create {{ app.user }} user"
+  ansible.builtin.user:
+    name: "{{ app.user }}"
+    password: "*"
+    state: present
+
+- name: "Podman: {{ app.user }} / {{ app.containers | map(attribute='name') | join(', ') }}"
+  include_role:
+    name: "deployment/podman"
+  vars:
+    podman_user: "{{ app.user }}"
+    podman_containers: "{{ app.containers }}"
