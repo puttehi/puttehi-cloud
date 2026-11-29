@@ -35,4 +35,9 @@ http:// {
 	reverse_proxy {{ loc }}* {{ settings.dest }}
 {% endfor %}
 }
+{% else %}
+
+{{ caddy_private_domain }} {
+	redir https://{{ caddy_public_domains | first }}{uri} temporary
+}
 {% endif %}
