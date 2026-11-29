@@ -26,7 +26,7 @@
     commands: ALL
     state: present
   loop: "{{ base_users | dict2items }}"
-  when: "{{ (item.value.sudoer | bool) == true }}"
+  when: item.value.sudoer | bool
 
 - name: Set authorized_keys for initial users
   include_tasks: inner_authorized_key.yml

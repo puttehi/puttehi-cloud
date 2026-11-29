@@ -1,29 +1,30 @@
 - name: update apt cache
   ansible.builtin.apt:
     update_cache: yes
-  when: ansible_pkg_mgr == "apt"
-
-- name: update yum cache
-  ansible.builtin.yum:
-    update_cache: yes
-  when: ansible_pkg_mgr == "yum"
+  when: ansible_facts['pkg_mgr'] == "apt"
 
 - name: update apk cache
   community.general.apk:
     update_cache: yes
-  when: ansible_pkg_mgr == "apk"
+  when: ansible_facts['pkg_mgr'] == "apk"
 
 - name: update dnf cache
   ansible.builtin.dnf:
     update_cache: yes
-  when: ansible_pkg_mgr == "dnf"
+  when: ansible_facts['pkg_mgr'] == "dnf"
+
+- name: update dnf5 cache
+  ansible.builtin.dnf5:
+    update_cache: yes
+  when: ansible_facts['pkg_mgr'] == "dnf5"
 
 - name: update zypper cache
-  community.general.zypper:
-    update_cache: yes
-  when: ansible_pkg_mgr == "zypper"
+  community.general.zypper_repository:
+    repo: "*"
+    runrefresh: yes
+  when: ansible_facts['pkg_mgr'] == "zypper"
 
 - name: update pacman cache
   community.general.pacman:
     update_cache: yes
-  when: ansible_pkg_mgr == "pacman"
+  when: ansible_facts['pkg_mgr'] == "pacman"
