@@ -20,10 +20,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v10.4.0
       - name: Setup known_hosts
         run: |
           mkdir -p ~/.ssh
