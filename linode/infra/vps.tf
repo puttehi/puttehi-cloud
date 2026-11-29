@@ -4,7 +4,7 @@ terraform {
       source = "linode/linode"
     }
   }
-  required_version = "~>1.4.0"
+  required_version = ">= 1.4.0"
 }
 
 provider "linode" {
@@ -15,7 +15,7 @@ provider "linode" {
 resource "linode_domain" "puttehi_eu" {
   type      = "master"
   domain    = "puttehi.eu"
-  soa_email = "zittingpetteri@gmail.com"
+  soa_email = "peteeez95@gmail.com"
 }
 
 # puttehi.eu -> instance
@@ -45,10 +45,11 @@ data "linode_profile" "me" {}
 # VM
 resource "linode_instance" "vps" {
   label            = "vps"
-  image            = "linode/debian11"
+  image            = "linode/debian13"
   region           = "eu-central"
   type             = "g6-nanode-1"
   authorized_users = [data.linode_profile.me.username]
+  authorized_keys  = [chomp(file("../secrets/linode-vps-root.pub"))]
 
   group = "personal"
   tags  = ["personal", "vps", "nanode"]
