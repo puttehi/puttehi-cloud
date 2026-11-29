@@ -1,0 +1,20 @@
+---
+- name: "Fail2ban: Install"
+  ansible.builtin.package:
+    name: fail2ban
+    state: latest
+
+- name: "Fail2ban: Copy recidive jail"
+  ansible.builtin.copy:
+    src: recidive.local
+    dest: /etc/fail2ban/jail.d/recidive.local
+    owner: root
+    group: root
+    mode: u=rw,g=r,o=r
+  notify: "Fail2ban handler: Restart fail2ban"
+
+- name: "Fail2ban: Enable"
+  ansible.builtin.service:
+    name: fail2ban
+    state: started
+    enabled: true

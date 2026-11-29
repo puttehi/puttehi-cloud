@@ -1,0 +1,63 @@
+---
+- name: "Longview: Ensure /etc/linode"
+  ansible.builtin.file:
+    path: /etc/linode
+    state: directory
+    owner: root
+    group: root
+    mode: u=rwx,g=rx,o=rx
+
+- name: "Longview: Copy API key"
+  ansible.builtin.copy:
+    src: "{{ base_longview_key_file }}"
+    dest: /etc/linode/longview.key
+    owner: root
+    group: root
+    mode: u=rw,g=,o=
+
+- name: "Longview: Install apt repository dependencies"
+  ansible.builtin.package:
+    name: python3-debian
+    state: latest
+
+- name: "Longview: Add apt repository"
+  ansible.builtin.deb822_repository:
+    name: longview
+    uris: https://apt-longview.linode.com/
+    suites: "{{ ansible_facts.distribution_release }}"
+    components: main
+    signed_by: https://apt-longview.linode.com/linode.gpg
+
+- name: "Longview: Update package cache"
+  include_role:
+    name: "packages"
+  vars:
+    packages_update: true
+
+- name: "Longview: Install"
+  ansible.builtin.package:
+    name: linode-longview
+    state: latest
+
+- name: "Longview: Rotate longview.log"
+  ansible.builtin.copy:
+    content: |
+      /var/log/linode/longview.log {
+          weekly
+          maxsize 50M
+          rotate 4
+          compress
+          missingok
+          notifempty
+          copytruncate
+      }
+    dest: /etc/logrotate.d/longview
+    owner: root
+    group: root
+    mode: u=rw,g=r,o=r
+
+- name: "Longview: Enable"
+  ansible.builtin.service:
+    name: longview
+    state: started
+    enabled: true

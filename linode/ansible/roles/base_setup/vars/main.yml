@@ -7,3 +7,4 @@
 #      - "~/.ssh/my-login-key.pub"
 #    shell: "/usr/bin/desired-shell" # What login shell?
 #    password: "*" # User PW. "*": Disable PW login
+#base_longview_key_file: "../secrets/longview.key" # Linode Longview API key
