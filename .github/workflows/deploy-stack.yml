@@ -26,9 +26,9 @@ jobs:
         run: |
           mkdir -p ~/.ssh
           cat <<EOT >> ~/.ssh/known_hosts
-          vps.puttehi.eu ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDazRPpPgPXrTpJqCjAc4Ip1I4shWxrVBhc7BFuhV747pH99ZaXo+ZbGvatZTJQ7rqGgtSSZFnwrTT4TaIwpDxck6i/64MCV2GRVRxjVthNEYHAfIURImuKvJmqahAHs6rgv+aAg+l6kSoJvNlI4KgWSzJMwfjiY/dc+0VwTcPhB3BAoz3YbEOaIsqpymJMotlltGR++qMkHYm0FW1SWGylg5hAFTkpjWPSw2QFJCtyeVU7DzqQ5+XzEzLHSIQJksTeHnPaYzfSfSkDE0WKvhdsTR6wIosFLT5vA+GcGx2kZTqhQlIm9ArUhRb0wGq4q6LfYpf77dP4FMoupeLYlAwZhDBYVgj9YPr2mR9SnYWpNcd4n7CfNqSAwej5auRiQvbo2/KvPA9UE6O31cL7ulutPfGZnqA4/3v9wFXQK0nMUtjrVlaBGi9/h5hZXcZjW3s1iDo/Q00uFhPV0Ft2usnfb/tA8A/Qy90WGvJnPkBONxua2ec007X9RiBuMZZkl20=
-          vps.puttehi.eu ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBLh2dYMrb5AF5pycm+bjsV1fWmT27Ul6QIcGOxaJnVlBOK/h3sDK4CpG9ckTuPVgHoqedBm6ESDxO+Xv+kXjHtg=
-          vps.puttehi.eu ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMFBb3LxsliKezj91JFQDHHZkxvNpZLCd1+tOQkKXr8k
+          vps.puttehi.eu ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCy90sdycmBXegmCZSohc9BUilwzNVp9/PDFJifURpa0HTL8U8Oh8n38S6H6OXYN+XOQC3A5X6gzG9VwwtsrNXGQc/dNM9wH7bQBq5tO62c5swrGxJzXH/gPhaRHk01JtJpN1EAr0djHVL1kquWPLesZJGMx/a12T/hVYuW8pEXMlSsQAdoVZmoow3wo/amT/X3hFNSP+3e7s3YXYuW0GzTbU4SuxzyFUZEyQEWqeMFAzoxxGU1PyluJSvgCT3NjHfb2z2Pmf9ZtPUb/JOm5buULNFGjXNgfZeb3vewP3Do1EPCqXX3jXRZKtDB/PXWKvtdyISNbLyicSbMWQ80TPicX4dHb5qDr/yTHnVYGjHrJivdntYXc7ACaYPUvOClGPrAS5A4emZzZQPQ3pqpXrFvrP46hKTog9VwMuzgM1jhldSR2r4Eu4obDgFy+V7aIH7Nixz/8sJY+SihIy6MNe+eS12nMkYHIIda+7DWw0VuTkCe5DRK6J73xMIsSebMvG0=
+          vps.puttehi.eu ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBA1pFEDxZ3E37uLZITWESucWbfMX7JPt6A3tEjN4VzJvthv/IYqA2bfokRbCyHmXmhaQpb6AyeGOeYDk8YI9yrE=
+          vps.puttehi.eu ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINhUaBK+E1yoSqlMfwVvyBDKSOHN4eBhCE3z5qGX/CTD
           EOT
       - name: Setup SSH key
         run: |
