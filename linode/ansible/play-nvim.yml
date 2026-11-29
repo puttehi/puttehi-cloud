@@ -1,4 +1,4 @@
-# Deploy dotfiles only, needs git etc.
+# Deploy nvim only
 ---
 - name: Nvim only
   hosts: all

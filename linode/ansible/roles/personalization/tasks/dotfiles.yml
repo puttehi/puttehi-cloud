@@ -1,7 +1,6 @@
 - name: "Install dotfiles repo: Trust github.com keys in known_hosts"
   become: false
   become_user: "{{ personalization_user }}"
-  remote_user: "{{ personalization_user }}"
   ansible.builtin.known_hosts:
     name: github.com
     key: "{{ item }}"
@@ -14,7 +13,6 @@
 - name: "Install dotfiles repo: Trust github.com IP keys in known_hosts"
   become: false
   become_user: "{{ personalization_user }}"
-  remote_user: "{{ personalization_user }}"
   ansible.builtin.known_hosts:
     name: 140.82.121.4
     key: "{{ item }}"
@@ -24,73 +22,48 @@
     - "140.82.121.4 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg="
     - "140.82.121.4 ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk="
     - "140.82.121.4 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
-- name: "Install dotfiles repo: Clone dotfiles repo with and checkout bare branch"
+- name: "Install dotfiles repo"
   become: false
   become_user: "{{ personalization_user }}"
-  remote_user: "{{ personalization_user }}"
-  ansible.builtin.git:
-    repo: git@github.com:puttehi/dotfiles.git
-    dest: "/home/{{ personalization_user }}/dotfiles"
-    remote: "origin"
-    version: "bare" # Branch name
-    update: true
-    key_file: "{{ personalization_dotfiles_repo_deploy_key_path }}"
-    force: true # Discard remote changes
-
-# Requires rg, fd, tldr, bat, tree, nvm, oh-my-posh, ...
-- name: "Dotfiles/.bashrc"
-  become: false
-  become_user: "{{ personalization_user }}"
-  remote_user: "{{ personalization_user }}"
   block:
-    - name: "Dotfiles/.bashrc: Copy greeting files"
-      ansible.builtin.file:
-        src: "/home/{{ personalization_user }}/dotfiles/{{ item }}"
-        dest: "/home/{{ personalization_user }}/{{ item }}"
-        state: link
-        force: true # Overwrite existing file with link
-      loop:
-        - "greeting.sh"
-        - "greeting.txt"
-    - name: "Dotfiles/.bashrc: Link from dotfiles repo"
-      ansible.builtin.file:
-        src: /home/{{ personalization_user }}/dotfiles/.bashrc
-        dest: /home/{{ personalization_user }}/.bashrc
-        state: link
-        force: true # Overwrite existing file with link
-    - name: "Dotfiles/.bashrc: Append workaround batcat being batcat instead of bat"
+    - name: "Install dotfiles repo: Clone bare repo to ~/dotfiles"
+      ansible.builtin.git:
+        repo: https://github.com/puttehi/dotfiles
+        dest: "/home/{{ personalization_user }}/dotfiles"
+        bare: true
+        update: false
+      register: personalization_dotfiles_clone
+
+    - name: "Install dotfiles repo: Checkout to home"
+      ansible.builtin.command: "git --git-dir=/home/{{ personalization_user }}/dotfiles --work-tree=/home/{{ personalization_user }} checkout --force"
+      when: personalization_dotfiles_clone.changed
+
+    - name: "Install dotfiles repo: Hide untracked files from status"
+      community.general.git_config:
+        scope: file
+        file: "/home/{{ personalization_user }}/dotfiles/config"
+        name: status.showUntrackedFiles
+        value: "no"
+
+    - name: "Install dotfiles repo: Ignore dotfiles repo itself"
       ansible.builtin.lineinfile:
-        path: /home/{{ personalization_user }}/.bashrc
-        line: 'alias bat="batcat"'
+        path: "/home/{{ personalization_user }}/.gitignore"
+        line: dotfiles
+        create: true
 
-# Requires vim, Vundle
-- name: "Dotfiles/.vim/colors/puttehi-dark.vim"
-  become: false
-  become_user: "{{ personalization_user }}"
-  remote_user: "{{ personalization_user }}"
-  block:
-    - name: "Dotfiles/.vim/colors/puttehi-dark.vim: Ensure directory"
-      ansible.builtin.file:
-        path: /home/{{ personalization_user }}/.vim/colors
-        state: directory
-    - name: "Dotfiles/.vim/colors/puttehi-dark.vim: Link file"
-      ansible.builtin.file:
-        src: /home/{{ personalization_user }}/dotfiles/.vim/colors/puttehi-dark.vim
-        dest: /home/{{ personalization_user }}/.vim/colors/puttehi-dark.vim
-        state: link
-        force: true # Overwrite existing file with link
+    - name: "Install dotfiles repo: Install basic tools from 9a74b2f without apt tldr"
+      ansible.builtin.shell: "yes | bash <(git --git-dir=/home/{{ personalization_user }}/dotfiles show 9a74b2f08e575ced645987ffcf7b0fbaab684922:install-basic-tools.sh | sed 's/ tldr / /')"
+      args:
+        executable: /bin/bash
+        chdir: "/home/{{ personalization_user }}"
+      when: personalization_dotfiles_clone.changed
 
-- name: "Dotfiles/.vimrc"
-  become: false
-  become_user: "{{ personalization_user }}"
-  remote_user: "{{ personalization_user }}"
-  block:
-    - name: "Dotfiles/.vimrc: Link from dotfiles repo"
-      ansible.builtin.file:
-        src: /home/{{ personalization_user }}/dotfiles/.vimrc
-        dest: /home/{{ personalization_user }}/.vimrc
-        state: link
-        force: true # Overwrite existing file with link
-    - name: "Dotfiles/.vimrc: Run Vundle"
-      ansible.builtin.command: "vim +PluginInstall +qall"
-
+- name: "Install dotfiles repo: Install tldr v0.9.3 from GitHub release"
+  become: true
+  ansible.builtin.get_url:
+    url: https://github.com/psibi/tldr-hs/releases/download/v0.9.3/tldr
+    dest: /usr/local/bin/tldr
+    checksum: sha256:b1f856c3764876009a04e6c568bebbc2a7788018925e395873c7eeb4b15ef125
+    owner: root
+    group: root
+    mode: u=rwx,g=rx,o=rx

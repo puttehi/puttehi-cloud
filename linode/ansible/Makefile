@@ -1,6 +1,6 @@
 SHELL:=/usr/bin/env bash
 
-VENV:=source venv/bin/activate &&
+VENV:=uv run --
 
 PHONY:=help
 help:
@@ -13,13 +13,14 @@ play: setup
 play-ci: setup
 	PODMAN_USER=$(PODMAN_USER) PODMAN_PASSWORD=$(PODMAN_PASSWORD) $(VENV) ansible-playbook $(args)
 
+play-%: setup
+	$(VENV) ansible-playbook -i inventory/personal.yml play-$*.yml $(args)
+
 vps.puttehi.eu:
 	$(VENV) ansible-playbook -i inventory/personal.yml --limit vps.puttehi.eu $(args)
 
 setup: venv
-	$(VENV) pip install wheel
-	$(VENV) pip install -r requirements.txt
 	$(VENV) ansible-galaxy install -r requirements.yml
 
 venv:
-	python3 -m venv venv
+	uv sync

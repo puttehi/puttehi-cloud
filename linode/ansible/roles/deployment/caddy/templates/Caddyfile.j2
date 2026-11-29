@@ -1,0 +1,29 @@
+{
+	email {{ caddy_email }}
+}
+
+{{ caddy_public_domains | join(', ') }} {
+{% for loc, settings in caddy_reverse_proxy_public.items() %}
+	reverse_proxy {{ loc }}* {{ settings.dest }}
+{% endfor %}
+}
+{% if caddy_reverse_proxy %}
+
+{{ caddy_vouch_domain }} {
+	reverse_proxy localhost:9090
+}
+
+{{ caddy_private_domain }} {
+	forward_auth localhost:9090 {
+		uri /validate
+		copy_headers X-Vouch-User
+		@unauthorized status 401
+		handle_response @unauthorized {
+			redir https://{{ caddy_vouch_domain }}/login?url={scheme}://{host}{uri} 302
+		}
+	}
+{% for loc, settings in caddy_reverse_proxy.items() %}
+	reverse_proxy {{ loc }}* {{ settings.dest }}
+{% endfor %}
+}
+{% endif %}

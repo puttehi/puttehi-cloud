@@ -1,0 +1,17 @@
+---
+- name: "Journald: Ensure config directory"
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: u=rwx,g=rx,o=rx
+
+- name: "Journald: Limit journal size"
+  ansible.builtin.copy:
+    content: "[Journal]\nSystemMaxUse=300M\n"
+    dest: /etc/systemd/journald.conf.d/size.conf
+    owner: root
+    group: root
+    mode: u=rw,g=r,o=r
+  notify: "Journald handler: Restart journald"

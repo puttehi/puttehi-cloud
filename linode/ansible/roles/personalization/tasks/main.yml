@@ -5,25 +5,16 @@
     - personalization_user is defined
     - personalization_ssh_keys_public is defined
     - personalization_ssh_keys_private is defined
-    - personalization_omp_version is defined
-    - personalization_omp_theme is defined
     - personalization_hostname is defined
 
 - name: "Dotfiles"
   include_tasks: dotfiles.yml
   when:
     - personalization_user is defined
-    - personalization_dotfiles_repo_deploy_key_path is defined
 
 - name: "NeoVim"
   include_tasks: nvim.yml
   when:
     - personalization_user is defined
     - personalization_install_nvim is defined and personalization_install_nvim | bool
-
-- name: "Podman"
-  include_tasks: podman.yml
-  when:
-    - personalization_user is defined
-    - personalization_install_podman is defined and personalization_install_podman | bool
 

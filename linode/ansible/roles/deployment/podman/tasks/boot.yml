@@ -1,0 +1,21 @@
+---
+- name: "Start containers on boot: Enable lingering for {{ podman_user }}"
+  become: true
+  ansible.builtin.command: "loginctl enable-linger {{ podman_user }}"
+  args:
+    creates: "/var/lib/systemd/linger/{{ podman_user }}"
+
+- name: "Start containers on boot: Get uid of {{ podman_user }}"
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ podman_user }}"
+
+- name: "Start containers on boot: Enable podman-restart for {{ podman_user }}"
+  become: true
+  become_user: "{{ podman_user }}"
+  ansible.builtin.systemd_service:
+    name: podman-restart
+    scope: user
+    enabled: true
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts['getent_passwd'][podman_user][1] }}"

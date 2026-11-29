@@ -1,0 +1,7 @@
+[recidive]
+enabled  = true
+logpath  = /var/log/fail2ban.log
+banaction = nftables-multiport
+bantime  = 10w
+findtime = 1d
+maxretry = 3

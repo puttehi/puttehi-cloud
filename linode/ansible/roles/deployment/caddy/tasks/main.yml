@@ -1,0 +1,45 @@
+---
+- name: "Caddy: Install apt repository dependencies"
+  become: true
+  ansible.builtin.package:
+    name: python3-debian
+    state: latest
+
+- name: "Caddy: Add apt repository"
+  become: true
+  ansible.builtin.deb822_repository:
+    name: caddy-stable
+    uris: https://dl.cloudsmith.io/public/caddy/stable/deb/debian
+    suites: any-version
+    components: main
+    signed_by: https://dl.cloudsmith.io/public/caddy/stable/gpg.key
+
+- name: "Caddy: Update package cache"
+  include_role:
+    name: "packages"
+  vars:
+    packages_update: true
+
+- name: "Caddy: Install"
+  become: true
+  ansible.builtin.package:
+    name: caddy
+    state: latest
+
+- name: "Caddy: Template Caddyfile"
+  become: true
+  ansible.builtin.template:
+    src: Caddyfile.j2
+    dest: /etc/caddy/Caddyfile
+    owner: root
+    group: root
+    mode: u=rw,g=r,o=r
+    validate: caddy validate --adapter caddyfile --config %s
+  notify: "Caddy handler: Reload configuration"
+
+- name: "Caddy: Enable"
+  become: true
+  ansible.builtin.service:
+    name: caddy
+    state: started
+    enabled: true

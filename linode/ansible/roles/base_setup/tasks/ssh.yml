@@ -1,0 +1,10 @@
+---
+- name: "SSH: Disable password login"
+  ansible.builtin.copy:
+    content: "PasswordAuthentication no\n"
+    dest: /etc/ssh/sshd_config.d/password-login.conf
+    owner: root
+    group: root
+    mode: u=rw,g=r,o=r
+    validate: /usr/sbin/sshd -t -f %s
+  notify: "SSH handler: Reload sshd"

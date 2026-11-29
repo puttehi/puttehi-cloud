@@ -1,0 +1,5 @@
+---
+- name: "Caddy handler: Reload configuration"
+  ansible.builtin.service:
+    name: caddy
+    state: reloaded
