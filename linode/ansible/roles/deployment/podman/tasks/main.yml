@@ -4,6 +4,11 @@
     - podman_install is defined
     - podman_install | bool
 
+- name: Start containers on boot
+  include_tasks: boot.yml
+  when:
+    - podman_containers is defined
+
 - name: Deploy container(s)
   include_tasks: deploy.yml
   when:

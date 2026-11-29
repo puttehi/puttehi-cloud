@@ -41,6 +41,7 @@
               login_user: "{{ lookup('ansible.builtin.env', 'PODMAN_USER') }}" # github.actor
               login_password: "{{ lookup('ansible.builtin.env', 'PODMAN_PASSWORD') }}" # github.token
             state: started
+            restart_policy: always
             ports:
               - "127.0.0.1:9000:3000/tcp"
             detach: true
