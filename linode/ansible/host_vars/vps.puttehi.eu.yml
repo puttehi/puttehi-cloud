@@ -1,3 +1,5 @@
 ansible_ssh_user: root
 ansible_ssh_private_key_file: ~/.ssh/linode-vps-root
 ansible_python_interpreter: /usr/bin/python3
+personalization_dotfiles_version: "d1d015894e16d640e8b5e33c5033a368dab9215e"
+personalization_nvim_config_version: "95bb8d6a6483dc06d881685b521ef6f9f6db5fb3"

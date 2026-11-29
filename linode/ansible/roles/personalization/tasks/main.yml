@@ -11,10 +11,12 @@
   include_tasks: dotfiles.yml
   when:
     - personalization_user is defined
+    - personalization_dotfiles_version is defined
 
 - name: "NeoVim"
   include_tasks: nvim.yml
   when:
     - personalization_user is defined
     - personalization_install_nvim is defined and personalization_install_nvim | bool
+    - personalization_nvim_config_version is defined
 
