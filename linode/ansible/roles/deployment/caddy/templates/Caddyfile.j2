@@ -1,5 +1,14 @@
 {
+	admin off
 	email {{ caddy_email }}
+	http_port {{ caddy_http_port }}
+	https_port {{ caddy_https_port }}
+	auto_https disable_redirects
+}
+
+# Caddy's own HTTPS redirect would point to https_port, visitors use 443
+http:// {
+	redir https://{host}{uri} permanent
 }
 
 {{ caddy_public_domains | join(', ') }} {
