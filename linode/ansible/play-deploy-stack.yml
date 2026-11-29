@@ -7,7 +7,7 @@
       - user: "portfolio"
         containers:
           - name: "htmx-go-portfolio"
-            image: "ghcr.io/puttehi/htmx-go-portfolio:06b99f190ac5b4e0029931a402013968a8881e26"
+            image: "ghcr.io/puttehi/htmx-go-portfolio:d590118f91a205c15bfaa1475d26c47c5445f54b"
             login_config:
               # Remember to allow repository in GitHub Packages to be able to login and pull
               login_registry: ghcr.io
