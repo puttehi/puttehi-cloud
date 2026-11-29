@@ -1,45 +1,62 @@
 ---
-- name: "Caddy: Install apt repository dependencies"
-  become: true
-  ansible.builtin.package:
-    name: python3-debian
-    state: latest
+- name: "Caddy: Create {{ caddy_user }} user"
+  ansible.builtin.user:
+    name: "{{ caddy_user }}"
+    password: "*"
+    state: present
 
-- name: "Caddy: Add apt repository"
-  become: true
-  ansible.builtin.deb822_repository:
-    name: caddy-stable
-    uris: https://dl.cloudsmith.io/public/caddy/stable/deb/debian
-    suites: any-version
-    components: main
-    signed_by: https://dl.cloudsmith.io/public/caddy/stable/gpg.key
-
-- name: "Caddy: Update package cache"
-  include_role:
-    name: "packages"
-  vars:
-    packages_update: true
-
-- name: "Caddy: Install"
-  become: true
-  ansible.builtin.package:
-    name: caddy
-    state: latest
+- name: "Caddy: Create config and data dirs"
+  ansible.builtin.file:
+    path: "/home/{{ caddy_user }}/caddy/{{ item }}"
+    state: directory
+    owner: "{{ caddy_user }}"
+    group: "{{ caddy_user }}"
+    mode: u=rwx,g=rx,o=rx
+  loop:
+    - ""
+    - "data"
+    - "config"
 
 - name: "Caddy: Template Caddyfile"
   become: true
+  become_user: "{{ caddy_user }}"
   ansible.builtin.template:
     src: Caddyfile.j2
-    dest: /etc/caddy/Caddyfile
-    owner: root
-    group: root
+    dest: "/home/{{ caddy_user }}/caddy/Caddyfile"
     mode: u=rw,g=r,o=r
-    validate: caddy validate --adapter caddyfile --config %s
+    validate: "podman run --rm -v %s:/etc/caddy/Caddyfile:ro {{ caddy_image }} caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile"
   notify: "Caddy handler: Reload configuration"
 
-- name: "Caddy: Enable"
+- name: "Caddy: Redirect 80 and 443 to {{ caddy_http_port }} and {{ caddy_https_port }}"
+  become: true
+  ansible.builtin.template:
+    src: nftables.conf.j2
+    dest: /etc/nftables.conf
+    owner: root
+    group: root
+    mode: u=rwx,g=rx,o=rx
+    validate: nft -c -f %s
+  notify: "Caddy handler: Reload redirect"
+
+- name: "Caddy: Enable redirect"
   become: true
   ansible.builtin.service:
-    name: caddy
+    name: nftables
     state: started
     enabled: true
+
+- name: "Podman: {{ caddy_user }} / caddy"
+  include_role:
+    name: "deployment/podman"
+  vars:
+    podman_user: "{{ caddy_user }}"
+    podman_containers:
+      - name: "caddy"
+        image: "{{ caddy_image }}"
+        state: started
+        restart_policy: always
+        network: host
+        volumes:
+          - "/home/{{ caddy_user }}/caddy/Caddyfile:/etc/caddy/Caddyfile:ro"
+          - "/home/{{ caddy_user }}/caddy/data:/data"
+          - "/home/{{ caddy_user }}/caddy/config:/config"

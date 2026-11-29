@@ -1,0 +1,13 @@
+#!/usr/sbin/nft -f
+
+table inet proxy
+delete table inet proxy
+
+# Rootless Caddy cannot bind ports below 1024, so 80 and 443 are redirected to it
+table inet proxy {
+	chain prerouting {
+		type nat hook prerouting priority dstnat; policy accept;
+		tcp dport 80 redirect to :{{ caddy_http_port }}
+		tcp dport 443 redirect to :{{ caddy_https_port }}
+	}
+}

@@ -34,36 +34,12 @@
         update: false
       register: personalization_dotfiles_clone
 
-    - name: "Install dotfiles repo: Checkout to home"
-      ansible.builtin.command: "git --git-dir=/home/{{ personalization_user }}/dotfiles --work-tree=/home/{{ personalization_user }} checkout --force"
+    - name: "Install dotfiles repo: Checkout {{ personalization_dotfiles_version }} to home as main"
+      ansible.builtin.command: "git --git-dir=/home/{{ personalization_user }}/dotfiles --work-tree=/home/{{ personalization_user }} checkout --force -B main {{ personalization_dotfiles_version }}"
       when: personalization_dotfiles_clone.changed
 
-    - name: "Install dotfiles repo: Hide untracked files from status"
-      community.general.git_config:
-        scope: file
-        file: "/home/{{ personalization_user }}/dotfiles/config"
-        name: status.showUntrackedFiles
-        value: "no"
-
-    - name: "Install dotfiles repo: Ignore dotfiles repo itself"
-      ansible.builtin.lineinfile:
-        path: "/home/{{ personalization_user }}/.gitignore"
-        line: dotfiles
-        create: true
-
-    - name: "Install dotfiles repo: Install basic tools from 9a74b2f without apt tldr"
-      ansible.builtin.shell: "yes | bash <(git --git-dir=/home/{{ personalization_user }}/dotfiles show 9a74b2f08e575ced645987ffcf7b0fbaab684922:install-basic-tools.sh | sed 's/ tldr / /')"
+    - name: "Install dotfiles repo: Install basic tools"
+      ansible.builtin.shell: "yes | /home/{{ personalization_user }}/install-basic-tools.sh"
       args:
-        executable: /bin/bash
         chdir: "/home/{{ personalization_user }}"
       when: personalization_dotfiles_clone.changed
-
-- name: "Install dotfiles repo: Install tldr v0.9.3 from GitHub release"
-  become: true
-  ansible.builtin.get_url:
-    url: https://github.com/psibi/tldr-hs/releases/download/v0.9.3/tldr
-    dest: /usr/local/bin/tldr
-    checksum: sha256:b1f856c3764876009a04e6c568bebbc2a7788018925e395873c7eeb4b15ef125
-    owner: root
-    group: root
-    mode: u=rwx,g=rx,o=rx

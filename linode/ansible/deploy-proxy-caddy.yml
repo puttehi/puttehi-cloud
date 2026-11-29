@@ -2,6 +2,10 @@
   include_role:
     name: "deployment/caddy"
   vars:
+    caddy_user: "webproxy"
+    caddy_image: "docker.io/library/caddy:2.11.9"
+    caddy_http_port: 8080
+    caddy_https_port: 8443
     caddy_email: "peteeez95@gmail.com"
     caddy_public_domains: "{{ stack_public_domains }}"
     caddy_reverse_proxy_public: "{{ stack_reverse_proxy_public }}"

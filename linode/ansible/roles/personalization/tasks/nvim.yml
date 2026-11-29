@@ -1,62 +1,29 @@
 ---
-- name: "NeoVim: Install build dependencies"
-  become: true
-  ansible.builtin.package:
-    name:
-      - ninja-build
-      - gettext
-      - cmake
-      - curl
-      - build-essential
-    state: latest
-
-- name: "NeoVim: Build and install"
+- name: "NeoVim"
   become: true
   become_user: "{{ personalization_user }}"
   block:
-    - name: "NeoVim: Clone v0.11.4 to ~/dev/repos/neovim"
-      ansible.builtin.git:
-        repo: https://github.com/neovim/neovim
-        dest: "/home/{{ personalization_user }}/dev/repos/neovim"
-        version: v0.11.4
-        force: true
-      register: personalization_nvim_clone
-
-    - name: "NeoVim: Build"
-      ansible.builtin.command: make CMAKE_BUILD_TYPE=RelWithDebInfo
-      args:
-        chdir: "/home/{{ personalization_user }}/dev/repos/neovim"
-      when: personalization_nvim_clone.changed
-
-    - name: "NeoVim: Install to /usr/local"
-      become_user: root
-      ansible.builtin.command: make install
-      args:
-        chdir: "/home/{{ personalization_user }}/dev/repos/neovim"
-      when: personalization_nvim_clone.changed
-
-- name: "NeoVim: Install config dependencies"
-  become: true
-  ansible.builtin.package:
-    name:
-      - unzip
-      - git
-      - fzf
-      - fd-find
-      - ripgrep
-    state: latest
-
-- name: "NeoVim: Config and plugins"
-  become: true
-  become_user: "{{ personalization_user }}"
-  block:
-    - name: "Config: Clone to ~/.config/nvim"
+    - name: "NeoVim: Clone nvim-lua {{ personalization_nvim_config_version }} to ~/.config/nvim"
       ansible.builtin.git:
         repo: https://github.com/puttehi/nvim-lua
         dest: "/home/{{ personalization_user }}/.config/nvim"
+        version: "{{ personalization_nvim_config_version }}"
         update: false
-      register: personalization_nvim_config_clone
 
-    - name: "Config: Install plugins with Lazy"
-      ansible.builtin.command: nvim --headless "+Lazy! restore" +qa
-      when: personalization_nvim_config_clone.changed
+    - name: "NeoVim: Install with install-nvim.sh from the dotfiles"
+      ansible.builtin.shell: "yes | /home/{{ personalization_user }}/install-nvim.sh"
+      args:
+        chdir: "/home/{{ personalization_user }}"
+        creates: "/home/{{ personalization_user }}/.local/share/nvim/lazy/lazy.nvim"
+      register: personalization_nvim_install
+
+    - name: "NeoVim: Retry failed Mason tools one at a time to fit in memory"
+      ansible.builtin.shell: |
+        source ~/.nvm/nvm.sh
+        mkdir -p ~/.cache/install-nvim
+        TMPDIR=~/.cache/install-nvim nvim --headless "+lua require('mason.settings').set({ max_concurrent_installers = 1 })" "+MasonToolsInstallSync" +qa < /dev/null
+        rm -rf ~/.cache/install-nvim
+      args:
+        executable: /bin/bash
+        chdir: "/home/{{ personalization_user }}"
+      when: personalization_nvim_install.changed

@@ -6,3 +6,7 @@
 # personalization_user: "my-username"
 # Hostname?
 # personalization_hostname: "the-hostname"
+# Dotfiles commit to check out?
+# personalization_dotfiles_version: "<sha>"
+# nvim-lua commit for NeoVim?
+# personalization_nvim_config_version: "<sha>"
