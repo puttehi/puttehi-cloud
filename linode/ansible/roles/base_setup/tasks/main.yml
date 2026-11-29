@@ -34,9 +34,10 @@
   loop_control:
     loop_var: outer_item
 
-- name: Update package manager cache
-  include_tasks: package_update.yml
-
-- name: Upgrade installed packages
-  include_tasks: package_upgrade.yml
+- name: Update package manager cache and upgrade installed packages
+  include_role:
+    name: "packages"
+  vars:
+    packages_update: true
+    packages_upgrade: true
 
