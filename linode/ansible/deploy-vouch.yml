@@ -19,7 +19,6 @@
     mode: u=rw,g=r,o=r
     owner: "vouch"
     group: "vouch"
-    force: true
   vars:
     github_client_id: "{{ lookup('file', '~/.ssh/vps/github_client_id') }}"
     github_client_secret: "{{ lookup('file', '~/.ssh/vps/github_client_secret') }}"

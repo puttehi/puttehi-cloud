@@ -2,7 +2,6 @@
 - name: "Deploy container {{ outer_item.image }}"
   become: true
   become_user: "{{ podman_user }}"
-  remote_user: "{{ podman_user }}"
   block:
     - name: "Deploy container: Login to registry"
       containers.podman.podman_login:

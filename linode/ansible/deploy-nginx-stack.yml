@@ -5,7 +5,6 @@
     owner: "root"
     group: "root"
     mode: u=rwx,g=r,o=r
-    force: true # Change if contents changes even if file already exists
   vars:
     nginx_domain: "{{ stack_private_domain }}"
     nginx_reverse_proxy: "{{ stack_reverse_proxy }}"

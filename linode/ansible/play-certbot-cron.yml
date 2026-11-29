@@ -10,7 +10,6 @@
         owner: "root"
         group: "root"
         mode: u=rwx,g=r,o=r
-        force: true # Change if contents changes even if file already exists
     - name: "Ensure certbot log directory exists"
       become: true
       ansible.builtin.file:

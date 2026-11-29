@@ -1,7 +1,6 @@
 - name: "Install dotfiles repo: Trust github.com keys in known_hosts"
   become: false
   become_user: "{{ personalization_user }}"
-  remote_user: "{{ personalization_user }}"
   ansible.builtin.known_hosts:
     name: github.com
     key: "{{ item }}"
@@ -14,7 +13,6 @@
 - name: "Install dotfiles repo: Trust github.com IP keys in known_hosts"
   become: false
   become_user: "{{ personalization_user }}"
-  remote_user: "{{ personalization_user }}"
   ansible.builtin.known_hosts:
     name: 140.82.121.4
     key: "{{ item }}"
@@ -27,7 +25,6 @@
 - name: "Install dotfiles repo"
   become: false
   become_user: "{{ personalization_user }}"
-  remote_user: "{{ personalization_user }}"
   block:
     - name: "Install dotfiles repo: Clone bare repo to ~/dotfiles"
       ansible.builtin.git:

@@ -29,7 +29,7 @@
   when: item.value.sudoer | bool
 
 - name: Set authorized_keys for initial users
-  include_tasks: inner_authorized_key.yml
+  ansible.posix.authorized_key:
+    user: "{{ item.key }}"
+    key: "{{ query('ansible.builtin.file', *item.value.public_keys) | join('\n') }}"
   loop: "{{ base_users | dict2items }}"
-  loop_control:
-    loop_var: outer_item
