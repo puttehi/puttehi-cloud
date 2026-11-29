@@ -21,10 +21,10 @@
   tasks:
     # Testing Caddy over Nginx
     # - name: "Nginx stack"
-    #   include_tasks: deploy-nginx-stack.yml
+    #   include_tasks: deploy-proxy-nginx.yml
 
     - name: "Caddy stack"
-      include_tasks: deploy-caddy-stack.yml
+      include_tasks: deploy-proxy-caddy.yml
 
     - name: "Podman: puttehi / htmx-go-portfolio"
       include_role:

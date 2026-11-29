@@ -1,3 +1,4 @@
+# Needs the certbot role: ansible-galaxy install -r requirements-nginx.yml
 - name: "Nginx: Template Nginx config for the stack"
   ansible.builtin.template:
     src: "default.conf.j2"
