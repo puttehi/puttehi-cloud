@@ -16,6 +16,12 @@ http:// {
 	reverse_proxy {{ loc }}* {{ settings.dest }}
 {% endfor %}
 }
+{% for domain, dest in caddy_public_apps.items() %}
+
+{{ domain }} {
+	reverse_proxy {{ dest }}
+}
+{% endfor %}
 {% if caddy_reverse_proxy %}
 
 {{ caddy_vouch_domain }} {

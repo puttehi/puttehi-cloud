@@ -21,6 +21,23 @@
             tty: true
             log_opt:
               max_size: "100mb"
+      - user: "sloppy"
+        containers:
+          - name: "sloppy"
+            image: "ghcr.io/puttehi/sloppy:f7d69e3d5f33e45857cbbbe6620351d235d1a110"
+            login_config:
+              login_registry: ghcr.io
+              login_user: "{{ lookup('ansible.builtin.env', 'PODMAN_USER') }}" # github.actor
+              login_password: "{{ lookup('ansible.builtin.env', 'PODMAN_PASSWORD') }}" # github.token
+            state: started
+            restart_policy: always
+            ports:
+              - "127.0.0.1:9001:3000/tcp"
+            volumes:
+              - "sloppy-data:/data"
+            detach: true
+            log_opt:
+              max_size: "100mb"
     # www.puttehi.eu/* (Open to public)
     stack_public_domains:
       - "puttehi.eu"
@@ -28,6 +45,9 @@
     stack_reverse_proxy_public:
       "/":
         dest: "http://localhost:9000" # Website
+    # Apps on their own domain (Open to public)
+    stack_public_apps:
+      "spy.puttehi.eu": "http://localhost:9001" # Sloppy
     # vps.puttehi.eu/* (Vouch layer)
     stack_private_domain: "vps.puttehi.eu"
     stack_reverse_proxy: {}
