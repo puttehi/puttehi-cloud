@@ -9,6 +9,7 @@
     caddy_email: "peteeez95@gmail.com"
     caddy_public_domains: "{{ stack_public_domains }}"
     caddy_reverse_proxy_public: "{{ stack_reverse_proxy_public }}"
+    caddy_public_apps: "{{ stack_public_apps }}"
     caddy_private_domain: "{{ stack_private_domain }}"
     caddy_reverse_proxy: "{{ stack_reverse_proxy }}"
     caddy_vouch_domain: "vouch.puttehi.eu"
