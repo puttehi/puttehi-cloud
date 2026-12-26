@@ -24,7 +24,7 @@
       - user: "sloppy"
         containers:
           - name: "sloppy"
-            image: "ghcr.io/puttehi/sloppy:f6edb96433f8807c20f04dc391bbddb761daefe1"
+            image: "ghcr.io/puttehi/sloppy:26acd1ee80a1c235e882b4fe70282bb792a69b36"
             login_config:
               login_registry: ghcr.io
               login_user: "{{ lookup('ansible.builtin.env', 'PODMAN_USER') }}" # github.actor
